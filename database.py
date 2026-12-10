@@ -76,6 +76,34 @@ def get_organizations():
         ORDER BY strategic_relevance DESC
     """)
 
+    def create_executives_table():
+    connection = get_connection()
+    cursor = connection.cursor()
+
+    cursor.execute("""
+        CREATE TABLE IF NOT EXISTS executives (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            full_name TEXT NOT NULL,
+            current_title TEXT,
+            organization_name TEXT,
+            industry TEXT,
+            years_experience INTEGER DEFAULT 0,
+            leadership_scope TEXT,
+            key_achievement TEXT,
+            measurable_impact TEXT,
+            expertise TEXT,
+            geographic_experience TEXT,
+            leadership_score INTEGER DEFAULT 0,
+            evidence_source TEXT,
+            research_status TEXT DEFAULT 'Not researched',
+            research_notes TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    """)
+
+    connection.commit()
+    connection.close()
+
     results = cursor.fetchall()
     connection.close()
 
