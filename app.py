@@ -1,227 +1,194 @@
 
 import streamlit as st
-import time
+import pandas as pd
 
 from database import initialize_database, get_organizations
 from modules.organizations import organization_page
+from modules.executives import executive_page
+
+
+# ==========================================
+# PAGE CONFIGURATION
+# ==========================================
 
 st.set_page_config(
-    page_title="Strategic Talent Intelligence",
-    page_icon="🌌",
+    page_title="Talent Nexus | Strategic Intelligence",
+    page_icon="🌐",
     layout="wide",
     initial_sidebar_state="expanded"
 )
 
+
+# ==========================================
+# DATABASE INITIALIZATION
+# ==========================================
+
 initialize_database()
 
-# ---------------------------------------
-# FUTURISTIC DESIGN SYSTEM
-# ---------------------------------------
+
+# ==========================================
+# CYBERPUNK DESIGN SYSTEM
+# ==========================================
 
 st.markdown("""
 <style>
 
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 
-:root {
-    --bg: #070914;
-    --panel: rgba(19, 23, 48, 0.82);
-    --purple: #a78bfa;
-    --cyan: #22d3ee;
-    --blue: #6366f1;
-    --text: #f1f5ff;
-}
-
 .stApp {
     background:
-        radial-gradient(ellipse at 10% 0%, rgba(99,102,241,.17), transparent 38%),
-        radial-gradient(ellipse at 90% 30%, rgba(34,211,238,.10), transparent 35%),
-        linear-gradient(145deg, #070914, #0b1022 55%, #100a22);
-    color: var(--text);
+        radial-gradient(ellipse at 15% 10%, #172554 0%, transparent 35%),
+        radial-gradient(ellipse at 85% 15%, #301052 0%, transparent 35%),
+        linear-gradient(135deg, #050816, #090d20 55%, #070b18);
+    color: #e5e7eb;
     font-family: 'Inter', sans-serif;
-}
-
-[data-testid="stHeader"] {
-    background: transparent;
-}
-
-[data-testid="stSidebar"] {
-    background: linear-gradient(180deg, #0d1025, #11112a, #090b18);
-    border-right: 1px solid rgba(167,139,250,.25);
-}
-
-[data-testid="stSidebar"] * {
-    color: #e8eaff;
 }
 
 h1, h2, h3 {
     font-family: 'Space Grotesk', sans-serif !important;
-    color: #f5f3ff !important;
+    color: #f8fafc !important;
 }
 
-p, label {
-    color: #b9c3df;
+p, label, span {
+    color: #cbd5e1;
+}
+
+[data-testid="stSidebar"] {
+    background: linear-gradient(180deg, #080d20, #10102b, #080d20);
+    border-right: 1px solid rgba(56, 189, 248, 0.25);
+}
+
+[data-testid="stSidebar"] h1 {
+    color: #67e8f9 !important;
+    font-size: 25px !important;
+}
+
+[data-testid="stSidebar"] [data-testid="stRadio"] label {
+    color: #dbeafe !important;
+    font-weight: 600;
 }
 
 .hero {
     position: relative;
     overflow: hidden;
-    padding: 38px;
-    border-radius: 24px;
-    border: 1px solid rgba(167,139,250,.35);
-    background:
-        linear-gradient(115deg, rgba(99,102,241,.20),
-        rgba(34,211,238,.07), rgba(168,85,247,.15)),
-        rgba(12,15,35,.85);
-    box-shadow: 0 15px 55px rgba(0,0,0,.3);
-    margin-bottom: 25px;
+    padding: 35px;
+    border-radius: 20px;
+    margin-bottom: 28px;
+    background: linear-gradient(
+        120deg,
+        rgba(15, 31, 68, 0.96),
+        rgba(45, 20, 82, 0.92),
+        rgba(8, 45, 64, 0.96)
+    );
+    border: 1px solid rgba(103, 232, 249, 0.35);
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
 }
 
-.hero:after {
-    content: "";
-    position: absolute;
+.hero h1 {
+    font-size: 38px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.hero p {
+    color: #b9d9ff;
+    font-size: 15px;
+}
+
+.laser {
     height: 2px;
     width: 100%;
-    top: 0;
-    left: -100%;
+    position: absolute;
+    left: 0;
+    bottom: 0;
     background: linear-gradient(
         90deg,
         transparent,
         #22d3ee,
-        #a78bfa,
+        #a855f7,
+        #22d3ee,
         transparent
     );
-    animation: laser 5s linear infinite;
-    box-shadow: 0 0 15px #a78bfa;
+    box-shadow: 0 0 15px #22d3ee;
+    animation: laser 4s linear infinite;
 }
 
 @keyframes laser {
-    0% { left: -100%; }
-    100% { left: 100%; }
+    0% { transform: translateX(-100%); }
+    100% { transform: translateX(100%); }
 }
 
-.hero-label {
-    color: #67e8f9;
-    font-size: 12px;
-    font-weight: 800;
-    letter-spacing: 4px;
-    text-transform: uppercase;
+.panel {
+    padding: 22px;
+    border-radius: 16px;
+    background: rgba(15, 23, 42, 0.78);
+    border: 1px solid rgba(103, 232, 249, 0.20);
+    min-height: 145px;
+    box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
 }
 
-.hero-title {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: clamp(27px, 4vw, 43px);
-    font-weight: 800;
-    line-height: 1.15;
-    margin-top: 15px;
-    background: linear-gradient(90deg, #ffffff, #a78bfa, #67e8f9);
-    -webkit-background-clip: text;
-    -webkit-text-fill-color: transparent;
+.panel h3 {
+    color: #67e8f9 !important;
+    font-size: 17px;
 }
 
-.hero-description {
-    font-size: 15px;
-    color: #b9c3df;
-    margin-top: 12px;
-    line-height: 1.8;
+.panel p {
+    color: #aabbd4;
+    font-size: 13px;
 }
 
-.glass-card {
-    background: linear-gradient(
-        135deg,
-        rgba(30,35,70,.85),
-        rgba(13,17,39,.85)
-    );
-    border: 1px solid rgba(167,139,250,.25);
-    border-radius: 18px;
-    padding: 23px;
-    box-shadow: 0 10px 30px rgba(0,0,0,.2);
-    transition: all .3s ease;
-    min-height: 135px;
+div[data-testid="stMetric"] {
+    background: rgba(15, 23, 42, 0.85);
+    padding: 18px;
+    border-radius: 14px;
+    border: 1px solid rgba(56, 189, 248, 0.25);
 }
 
-.glass-card:hover {
-    border-color: #22d3ee;
-    transform: translateY(-4px);
-    box-shadow: 0 12px 35px rgba(34,211,238,.12);
+div[data-testid="stMetricValue"] {
+    color: #67e8f9 !important;
 }
 
-.card-label {
-    color: #a5b4d8;
-    font-size: 12px;
-    letter-spacing: 1.5px;
-    text-transform: uppercase;
-}
-
-.card-value {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 34px;
-    font-weight: 800;
-    color: #ffffff;
-    margin-top: 12px;
-}
-
-.card-icon {
-    font-size: 25px;
-    margin-bottom: 12px;
-}
-
-.section-heading {
-    color: #c4b5fd;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 21px;
+.stButton > button,
+.stDownloadButton > button {
+    background: linear-gradient(100deg, #2563eb, #7c3aed);
+    color: white;
+    border: 1px solid #60a5fa;
+    border-radius: 10px;
     font-weight: 700;
-    margin-top: 30px;
-    margin-bottom: 15px;
+    transition: all 0.25s ease;
 }
 
-.stButton > button {
-    background: linear-gradient(100deg, #6366f1, #9333ea);
-    color: white !important;
-    border: 1px solid rgba(196,181,253,.5);
-    border-radius: 12px;
-    padding: 11px 22px;
-    font-weight: 700;
-    transition: all .25s ease;
-    box-shadow: 0 5px 20px rgba(99,102,241,.2);
-}
-
-.stButton > button:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 0 25px rgba(167,139,250,.5);
+.stButton > button:hover,
+.stDownloadButton > button:hover {
     border-color: #67e8f9;
+    box-shadow: 0 0 18px rgba(34, 211, 238, 0.45);
+    transform: translateY(-2px);
+    color: white;
 }
 
-.stTextInput input, .stTextArea textarea,
+.stTextInput input,
+.stNumberInput input,
+.stTextArea textarea,
 .stSelectbox div[data-baseweb="select"] {
-    background: #111831 !important;
-    border: 1px solid rgba(167,139,250,.3) !important;
-    border-radius: 10px !important;
-    color: white !important;
+    background-color: #111b33;
+    color: white;
+    border-color: #334b70;
 }
 
 [data-testid="stDataFrame"] {
-    border: 1px solid rgba(167,139,250,.3);
-    border-radius: 15px;
-    overflow: hidden;
+    border: 1px solid rgba(56, 189, 248, 0.25);
+    border-radius: 12px;
 }
 
 hr {
-    border-color: rgba(167,139,250,.2);
+    border-color: rgba(103, 232, 249, 0.20);
 }
 
-[data-testid="stMetric"] {
-    background: rgba(25,30,61,.7);
-    padding: 17px;
-    border: 1px solid rgba(167,139,250,.25);
-    border-radius: 14px;
+footer {
+    visibility: hidden;
 }
 
-[data-testid="stMetricValue"] {
-    color: #67e8f9;
-}
-
-#MainMenu, footer {
+#MainMenu {
     visibility: hidden;
 }
 
@@ -229,169 +196,207 @@ hr {
 """, unsafe_allow_html=True)
 
 
-# ---------------------------------------
-# SIDEBAR
-# ---------------------------------------
+# ==========================================
+# SIDEBAR NAVIGATION
+# ==========================================
 
-with st.sidebar:
+st.sidebar.markdown("""
+<h1>🌐 TALENT NEXUS</h1>
+<p style="color:#94a3b8;font-size:12px;letter-spacing:2px;">
+INTELLIGENCE SYSTEM
+</p>
+<hr>
+""", unsafe_allow_html=True)
 
-    st.markdown("""
-    <div style="text-align:center;padding:20px 5px;">
-        <div style="font-size:42px;">🌌</div>
-        <div style="font-family:Space Grotesk;
-                    font-size:21px;font-weight:800;
-                    color:#c4b5fd;">
-            TALENT NEXUS
-        </div>
-        <div style="font-size:10px;letter-spacing:3px;
-                    color:#67e8f9;">
-            INTELLIGENCE SYSTEM
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+page = st.sidebar.radio(
+    "PLATFORM NAVIGATION",
+    [
+        "Dashboard",
+        "Organization Intelligence",
+        "Executive Discovery"
+    ]
+)
 
-    st.divider()
+st.sidebar.markdown("---")
 
-    page = st.radio(
-        "NAVIGATION",
-        [
-            "Dashboard",
-            "Organization Intelligence"
-        ],
-        label_visibility="visible"
-    )
-
-    st.divider()
-
-    st.markdown("""
-    <div style="padding:12px;background:rgba(99,102,241,.12);
-                border:1px solid rgba(167,139,250,.2);
-                border-radius:12px;">
-        <div style="color:#67e8f9;font-size:11px;
-                    letter-spacing:2px;">SYSTEM STATUS</div>
-        <div style="color:#a7f3d0;margin-top:8px;">
-            ● APPLICATION ACTIVE
-        </div>
-        <div style="font-size:11px;color:#9ca3c8;
-                    margin-top:5px;">
-            Executive Market Intelligence
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
+st.sidebar.markdown("""
+<div style="
+    padding:15px;
+    border-radius:12px;
+    background:rgba(15, 23, 42, 0.8);
+    border:1px solid rgba(56, 189, 248, 0.25);">
+    <p style="color:#67e8f9;font-weight:700;">
+    SYSTEM STATUS
+    </p>
+    <p style="font-size:12px;color:#86efac;">
+    ● PLATFORM ACTIVE
+    </p>
+    <p style="font-size:11px;color:#94a3b8;">
+    Strategic Talent Intelligence
+    </p>
+</div>
+""", unsafe_allow_html=True)
 
 
-# ---------------------------------------
+# ==========================================
 # DASHBOARD
-# ---------------------------------------
+# ==========================================
 
 if page == "Dashboard":
 
     organizations = get_organizations()
-    total = len(organizations)
+
+    try:
+        from database import get_executives
+        executives = get_executives()
+    except Exception:
+        executives = []
 
     st.markdown("""
     <div class="hero">
-        <div class="hero-label">EXECUTIVE INTELLIGENCE PLATFORM</div>
-        <div class="hero-title">
-            Strategic Talent<br>Market Mapping Engine
-        </div>
-        <div class="hero-description">
-            Discover exceptional leaders. Map global education markets.
-            Transform research into evidence-based executive intelligence.
-        </div>
+        <h1>STRATEGIC TALENT MARKET MAPPING ENGINE</h1>
+        <p>
+        Discover organizations. Identify exceptional executives.
+        Build evidence-based leadership intelligence.
+        </p>
+        <div class="laser"></div>
     </div>
     """, unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="section-heading">◈ INTELLIGENCE OVERVIEW</div>',
-        unsafe_allow_html=True
-    )
-
-    c1, c2, c3 = st.columns(3)
-
-    metrics = [
-        (c1, "🏢", "ORGANIZATIONS", total),
-        (c2, "👥", "EXECUTIVES", "Coming soon"),
-        (c3, "🌐", "MARKET COVERAGE", "Building")
-    ]
-
-    for col, icon, label, value in metrics:
-        with col:
-            st.markdown(f"""
-            <div class="glass-card">
-                <div class="card-icon">{icon}</div>
-                <div class="card-label">{label}</div>
-                <div class="card-value">{value}</div>
-            </div>
-            """, unsafe_allow_html=True)
-
-    st.markdown(
-        '<div class="section-heading">◈ INTELLIGENCE MODULES</div>',
-        unsafe_allow_html=True
-    )
-
-    col1, col2 = st.columns(2)
+    col1, col2, col3 = st.columns(3)
 
     with col1:
-        st.markdown("""
-        <div class="glass-card">
-            <div class="card-icon">🏢</div>
-            <h3>Organization Intelligence</h3>
-            <p>Build a database of education organizations,
-            record strategic relevance and track research.</p>
-            <div style="color:#67e8f9;font-size:12px;">
-                MODULE 01 · AVAILABLE
-            </div>
-        </div>
-        """, unsafe_allow_html=True)
+        st.metric(
+            "Organizations Tracked",
+            len(organizations)
+        )
 
     with col2:
+        st.metric(
+            "Executives Identified",
+            len(executives)
+        )
+
+    with col3:
+        st.metric(
+            "Intelligence Modules",
+            "02"
+        )
+
+    st.markdown("## INTELLIGENCE COMMAND CENTER")
+
+    card1, card2 = st.columns(2)
+
+    with card1:
         st.markdown("""
-        <div class="glass-card">
-            <div class="card-icon">👥</div>
-            <h3>Executive Discovery</h3>
-            <p>Identify leadership teams, evaluate expertise
-            and build executive talent profiles.</p>
-            <div style="color:#a78bfa;font-size:12px;">
-                MODULE 02 · UNDER DEVELOPMENT
-            </div>
+        <div class="panel">
+            <h3>🏢 ORGANIZATION INTELLIGENCE</h3>
+            <p>
+            Investigate companies, education networks,
+            institutions and strategic organizations.
+            </p>
+            <p style="color:#67e8f9;">
+            DATABASE MODULE — ACTIVE
+            </p>
         </div>
         """, unsafe_allow_html=True)
 
-    st.markdown(
-        '<div class="section-heading">◈ LATEST ORGANIZATION RECORDS</div>',
-        unsafe_allow_html=True
-    )
+    with card2:
+        st.markdown("""
+        <div class="panel">
+            <h3>👤 EXECUTIVE DISCOVERY</h3>
+            <p>
+            Identify leadership talent, document achievements,
+            assess experience and track research evidence.
+            </p>
+            <p style="color:#67e8f9;">
+            DATABASE MODULE — ACTIVE
+            </p>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown("## LATEST ORGANIZATION RECORDS")
 
     if organizations:
+        org_df = pd.DataFrame([
+            dict(org) for org in organizations
+        ])
+
+        display_columns = [
+            "organization_name",
+            "industry",
+            "headquarters",
+            "strategic_relevance",
+            "research_status"
+        ]
+
         st.dataframe(
-            organizations[-5:][::-1],
+            org_df[display_columns].head(5),
             use_container_width=True,
             hide_index=True
         )
     else:
-        st.info("Your intelligence database is ready. Add your first organization.")
+        st.info(
+            "No organizations registered yet. "
+            "Open Organization Intelligence to add your first record."
+        )
 
-    st.caption("TALENT NEXUS · STRATEGIC MARKET INTELLIGENCE")
+    st.markdown("## LATEST EXECUTIVE RECORDS")
+
+    if executives:
+        executive_df = pd.DataFrame([
+            dict(executive) for executive in executives
+        ])
+
+        display_columns = [
+            "full_name",
+            "current_title",
+            "organization_name",
+            "leadership_score",
+            "research_status"
+        ]
+
+        st.dataframe(
+            executive_df[display_columns].head(5),
+            use_container_width=True,
+            hide_index=True
+        )
+    else:
+        st.info(
+            "No executive profiles registered yet. "
+            "Open Executive Discovery to add your first profile."
+        )
 
 
-# ---------------------------------------
+# ==========================================
 # ORGANIZATION INTELLIGENCE
-# ---------------------------------------
+# ==========================================
 
 elif page == "Organization Intelligence":
 
-    st.markdown("""
-    <div class="hero">
-        <div class="hero-label">MODULE 01 · MARKET RESEARCH</div>
-        <div class="hero-title">
-            Organization Intelligence
-        </div>
-        <div class="hero-description">
-            Register, investigate and organize education companies
-            to discover where exceptional executive talent develops.
-        </div>
-    </div>
-    """, unsafe_allow_html=True)
-
     organization_page()
+
+
+# ==========================================
+# EXECUTIVE DISCOVERY
+# ==========================================
+
+elif page == "Executive Discovery":
+
+    executive_page()
+
+
+# ==========================================
+# FOOTER
+# ==========================================
+
+st.markdown("""
+<hr>
+<p style="
+    text-align:center;
+    color:#64748b;
+    font-size:11px;
+    letter-spacing:2px;">
+TALENT NEXUS | STRATEGIC INTELLIGENCE PLATFORM
+</p>
+""", unsafe_allow_html=True)
